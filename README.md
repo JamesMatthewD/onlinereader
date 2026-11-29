@@ -41,7 +41,22 @@ The Cloudflare Worker uses a private R2 bucket for the original EPUB, TXT, or Ma
    npx wrangler@latest deploy
    ```
 
-4. Set the single site password and a separate random signing secret:
+4. Add the secrets in the Cloudflare dashboard:
+
+   - Open **Workers & Pages**, select the `quietly-reader` Worker, then open **Settings**.
+   - Under **Variables and Secrets**, choose **Add**.
+   - Select **Secret** as the type. Set the variable name to `QUIETLY_PASSWORD` and the value to the password you want to use on the site.
+   - Choose **Add variable** to add the second secret. Set its name to `SESSION_SECRET` and its value to a newly generated random string. Generate one with Node.js:
+
+     ```sh
+     node -p "require('node:crypto').randomBytes(32).toString('base64url')"
+     ```
+
+   - Choose **Deploy** to save both secrets and apply them to the Worker. Keep the generated `SESSION_SECRET` private too; it signs the login sessions. If you change it later, existing sessions are invalidated.
+
+   The names must match exactly, including capitalization. Add them as **Secret**, not as plain-text variables. Cloudflare hides secret values after saving, so keep a copy somewhere secure if you may need it again.
+
+   Alternatively, from the project folder, Wrangler can prompt for and deploy each secret:
 
    ```sh
    npx wrangler@latest secret put QUIETLY_PASSWORD
