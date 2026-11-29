@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111210">
+    <title>Quietly — your reading space</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/" aria-label="Quietly home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>quietly<span class="brand-period">.</span></span>
+        </a>
+        <div class="library-heading">
+          <span class="eyebrow">YOUR SPACE</span>
+          <button class="icon-button add-book-button" id="addBookButton" aria-label="Add a book" title="Add a book">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+        <nav class="library-nav" aria-label="Your library">
+          <button class="nav-link active" id="libraryLink">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 5.5v12M8 7h8M8 11h8"/></svg>
+            <span>My library</span><span class="nav-count" id="bookCount">0</span>
+          </button>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="section-label">RECENTLY OPENED</div>
+        <div class="recent-list" id="recentList"></div>
+        <div class="sidebar-bottom">
+          <div class="privacy-note" id="privacyNote"><span class="privacy-icon">✳</span><span>Your books stay yours.<br>Stored only on this device.</span></div>
+          <form class="logout-form" action="/logout" method="post">
+            <button class="logout-button" type="submit">Lock reader</button>
+          </form>
+          <div class="sidebar-credit">A little space to get lost in.</div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="mainContent">
+        <header class="topbar">
+          <button class="icon-button mobile-menu-button" id="menuButton" aria-label="Open library menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="breadcrumb" id="breadcrumb"><span>My library</span></div>
+          <div class="topbar-actions">
+            <label class="search-box" id="searchBox">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4"/></svg>
+              <input id="searchInput" type="search" placeholder="Find a book" aria-label="Find a book">
+              <kbd>/</kbd>
+            </label>
+            <button class="icon-button focus-button" id="focusButton" aria-label="Toggle reading focus" title="Toggle reading focus">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="library-view" id="libraryView">
+          <div class="welcome-row">
+            <div>
+              <div class="eyebrow welcome-eyebrow"><span class="sun-mark">✳</span> YOUR PERSONAL LIBRARY</div>
+              <h1>A quieter kind<br class="mobile-break"> of <span class="serif italic">reading.</span></h1>
+              <p class="welcome-copy">A little corner of the internet, just for your books.</p>
+            </div>
+            <div class="reading-stats" id="readingStats">
+              <span class="stats-number" id="statsBooks">0</span>
+              <span class="stats-caption">books on your shelf</span>
+            </div>
+          </div>
+          <div class="shelf-header">
+            <div>
+              <h2>Your shelf <span class="shelf-count" id="shelfCount">0</span></h2>
+              <p class="shelf-subtitle">Pick up where you left off.</p>
+            </div>
+            <button class="button button-outline" id="shelfAddButton"><span class="button-plus">+</span> Add a book</button>
+          </div>
+          <div class="book-grid" id="bookGrid"></div>
+        </section>
+
+        <section class="reader-view hidden" id="readerView">
+          <div class="reader-layout">
+            <aside class="chapter-sidebar" id="chapterSidebar">
+              <div class="chapter-book-label">NOW READING</div>
+              <h2 class="chapter-book-title" id="chapterBookTitle"></h2>
+              <div class="chapter-progress-track"><span id="chapterProgress"></span></div>
+              <div class="chapter-progress-label" id="chapterProgressLabel"></div>
+              <div class="chapter-list-label">CONTENTS</div>
+              <nav class="chapter-list" id="chapterList" aria-label="Chapters"></nav>
+              <button class="reader-back-link" id="readerBackButton"><span>←</span> Back to your shelf</button>
+            </aside>
+            <article class="reading-pane">
+              <div class="reader-toolbar">
+                <span class="chapter-kicker" id="chapterKicker"></span>
+                <div class="reader-controls">
+                  <button class="icon-button text-size-button" id="textSizeButton" aria-label="Increase text size" title="Increase text size">A<span>+</span></button>
+                </div>
+              </div>
+              <div class="chapter-heading">
+                <div class="chapter-number" id="chapterNumber"></div>
+                <h1 id="chapterTitle"></h1>
+                <div class="chapter-heading-rule"><span></span></div>
+              </div>
+              <div class="chapter-body" id="chapterBody"></div>
+              <div class="chapter-footer">
+                <button class="button button-outline chapter-nav-button" id="previousChapter"><span>←</span> Previous</button>
+                <span class="chapter-footer-label" id="chapterFooterLabel"></span>
+                <button class="button button-primary chapter-nav-button" id="nextChapter">Next chapter <span>→</span></button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <input id="fileInput" type="file" accept=".epub,.txt,.md,.markdown,text/plain,text/markdown,application/epub+zip" hidden>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop hidden" id="importModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="import-modal">
+        <button class="icon-button modal-close" id="modalClose" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="modal-mark">✳</div>
+        <div class="eyebrow">MAKE YOURSELF AT HOME</div>
+        <h2 id="modalTitle">Bring a book along.</h2>
+        <p id="importDescription">Choose an EPUB, plain text, or Markdown file. Your books are saved privately on this device.</p>
+        <button class="button button-primary modal-choose-button" id="modalChooseButton">Choose a book <span>↗</span></button>
+        <div class="modal-formats">EPUB <span>·</span> TXT <span>·</span> MD</div>
+      </div>
+    </div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
