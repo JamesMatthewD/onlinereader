@@ -32,7 +32,7 @@ The Cloudflare Worker uses a private R2 bucket for the original EPUB, TXT, or Ma
 2. Create the private storage bucket:
 
    ```sh
-   npx wrangler@latest r2 bucket create quietly-books
+   npx wrangler@latest r2 bucket create epubs
    ```
 
 3. Deploy the Worker:
@@ -56,6 +56,8 @@ The Cloudflare Worker uses a private R2 bucket for the original EPUB, TXT, or Ma
 
    The names must match exactly, including capitalization. Add them as **Secret**, not as plain-text variables. Cloudflare hides secret values after saving, so keep a copy somewhere secure if you may need it again.
 
+   Also verify the Worker's **Settings → Bindings** has an R2 bucket binding named `BOOKS` pointing to your bucket (`epubs` in this project's `wrangler.jsonc`), a static assets binding named `ASSETS`, and a rate-limit binding named `LOGIN_LIMITER`. These are bindings, not secrets. Deploying with Wrangler reads their names from `wrangler.jsonc`; if configuring them in the dashboard, the binding variable names must match exactly.
+
    Alternatively, from the project folder, Wrangler can prompt for and deploy each secret:
 
    ```sh
@@ -66,7 +68,7 @@ The Cloudflare Worker uses a private R2 bucket for the original EPUB, TXT, or Ma
 
    Wrangler prompts for each secret; paste the generated random value for `SESSION_SECRET`. The Worker needs both secrets before it will serve the reader. If Wrangler reports that the rate-limit namespace ID `527184` in `wrangler.jsonc` is already in use in your Cloudflare account, change it to another unused integer and deploy again.
 
-The R2 bucket name in `wrangler.jsonc` is `quietly-books`. Keep the bucket private and do not enable its public `r2.dev` URL or attach a public custom domain. The Worker stores the uploaded source file and its manifest in R2; chapter text is extracted in the browser when a book is opened. Reading progress is synced to the manifest. Each upload is limited to 100 MB. Cloudflare R2 has usage-based storage and operation pricing; check your Cloudflare dashboard for current costs.
+The R2 bucket name in `wrangler.jsonc` is `epubs`. Keep the bucket private and do not enable its public `r2.dev` URL or attach a public custom domain. The Worker stores the uploaded source file and its manifest in R2; chapter text is extracted in the browser when a book is opened. Reading progress is synced to the manifest. Each upload is limited to 100 MB. Cloudflare R2 has usage-based storage and operation pricing; check your Cloudflare dashboard for current costs.
 
 On Cloudflare, the password and signed 12-hour session protect the app and R2 API. Rate limiting is handled by the Worker's Cloudflare rate-limit binding. These site controls do not encrypt the R2 objects themselves; the site password is not encryption at rest.
 

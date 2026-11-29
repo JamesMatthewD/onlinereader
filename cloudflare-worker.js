@@ -346,8 +346,18 @@ async function handleApi(request, env, pathname) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!env.QUIETLY_PASSWORD || !env.SESSION_SECRET || !env.BOOKS || !env.ASSETS || !env.LOGIN_LIMITER) {
-      return jsonResponse({ error: "Cloudflare is missing required password, session, storage, or asset configuration." }, 500);
+    const missingConfiguration = [
+      !env.QUIETLY_PASSWORD && "QUIETLY_PASSWORD secret",
+      !env.SESSION_SECRET && "SESSION_SECRET secret",
+      !env.BOOKS && "BOOKS R2 bucket binding",
+      !env.ASSETS && "ASSETS static assets binding",
+      !env.LOGIN_LIMITER && "LOGIN_LIMITER rate-limit binding",
+    ].filter(Boolean);
+    if (missingConfiguration.length) {
+      console.error("Missing Cloudflare configuration:", missingConfiguration.join(", "));
+      return jsonResponse({
+        error: `Cloudflare is missing required configuration: ${missingConfiguration.join(", ")}.`,
+      }, 500);
     }
 
     if (url.pathname === "/login" && request.method === "POST") return login(request, env);
