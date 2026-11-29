@@ -18,7 +18,7 @@
   "ratelimits": [
     {
       "name": "LOGIN_LIMITER",
-      "namespace_id": "527184",
+      "namespace_id": "5271855",
       "simple": {
         "limit": 10,
         "period": 60
