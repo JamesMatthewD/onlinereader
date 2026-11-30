@@ -23,27 +23,27 @@ The server listens on `127.0.0.1` only. Your books remain in browser storage and
 
 The Cloudflare Worker uses a private R2 bucket for the original EPUB, TXT, or Markdown files, and small JSON manifests for the library and reading progress. Upload once from your desktop; the same password-protected library is available on your phone. The bucket is accessed only through the authenticated Worker API and should not be made public. R2 is object/blob storage; Discord attachment links are not a reliable or private library backend.
 
-1. Install Node.js, then authenticate Wrangler with your Cloudflare account:
+1. Install Node.js, then authenticate Wrangler with your Cloudflare account. In PowerShell, call `npx.cmd` to avoid the blocked `npx.ps1` script:
 
-   ```sh
-   npx wrangler@latest login
+   ```powershell
+   npx.cmd wrangler@latest login
    ```
 
 2. Create the private storage bucket:
 
-   ```sh
-   npx wrangler@latest r2 bucket create epubs
+   ```powershell
+   npx.cmd wrangler@latest r2 bucket create epubs
    ```
 
 3. Deploy the Worker:
 
-   ```sh
-   npx wrangler@latest deploy
+   ```powershell
+   npx.cmd wrangler@latest deploy
    ```
 
 4. Add the secrets in the Cloudflare dashboard:
 
-   - Open **Workers & Pages**, select the `quietly-reader` Worker, then open **Settings**.
+   - Open **Workers & Pages**, select the `onlinereader` Worker (the `name` in `wrangler.jsonc`), then open **Settings**.
    - Under **Variables and Secrets**, choose **Add**.
    - Select **Secret** as the type. Set the variable name to `QUIETLY_PASSWORD` and the value to the password you want to use on the site.
    - Choose **Add variable** to add the second secret. Set its name to `SESSION_SECRET` and its value to a newly generated random string. Generate one with Node.js:
@@ -60,17 +60,19 @@ The Cloudflare Worker uses a private R2 bucket for the original EPUB, TXT, or Ma
 
    Alternatively, from the project folder, Wrangler can prompt for and deploy each secret:
 
-   ```sh
-   npx wrangler@latest secret put QUIETLY_PASSWORD
+   ```powershell
+   npx.cmd wrangler@latest secret put QUIETLY_PASSWORD
    node -p "require('node:crypto').randomBytes(32).toString('base64url')"
-   npx wrangler@latest secret put SESSION_SECRET
+   npx.cmd wrangler@latest secret put SESSION_SECRET
    ```
 
-   Wrangler prompts for each secret; paste the generated random value for `SESSION_SECRET`. The Worker needs both secrets before it will serve the reader. If Wrangler reports that the rate-limit namespace ID `527184` in `wrangler.jsonc` is already in use in your Cloudflare account, change it to another unused integer and deploy again.
+   Wrangler prompts for each secret; paste the generated random value for `SESSION_SECRET`. The Worker needs both secrets before it will serve the reader. If Wrangler reports that the rate-limit namespace ID `5271855` in `wrangler.jsonc` is already in use in your Cloudflare account, change it to another unused integer and deploy again.
 
 The R2 bucket name in `wrangler.jsonc` is `epubs`. Keep the bucket private and do not enable its public `r2.dev` URL or attach a public custom domain. The Worker stores the uploaded source file and its manifest in R2; chapter text is extracted in the browser when a book is opened. Reading progress is synced to the manifest. Each upload is limited to 100 MB. Cloudflare R2 has usage-based storage and operation pricing; check your Cloudflare dashboard for current costs.
 
 On Cloudflare, the password and signed 12-hour session protect the app and R2 API. Rate limiting is handled by the Worker's Cloudflare rate-limit binding. These site controls do not encrypt the R2 objects themselves; the site password is not encryption at rest.
+
+If a correct password returns to the login page, the Worker now displays a diagnostic explaining that the session cookie was not verified. Allow cookies for the site in Safari and retry in a normal (non-Private) tab. If that message persists, redeploy after verifying the `SESSION_SECRET` is present on the same Worker serving the site.
 
 ## Chapter links
 

@@ -181,10 +181,12 @@ async function login(request, env) {
   const expiry = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
   const payload = `${expiry}.${base64UrlEncode(crypto.getRandomValues(new Uint8Array(24)))}`;
   const signature = base64UrlEncode(await sign(payload, env.SESSION_SECRET));
+  const destination = new URL(safeNextPath(form.get("next")), request.url);
+  destination.searchParams.set("__quietly_login", "1");
   return new Response(null, {
     status: 303,
     headers: {
-      Location: new URL(safeNextPath(form.get("next")), request.url).toString(),
+      Location: destination.toString(),
       "Set-Cookie": `${SESSION_COOKIE}=${payload}.${signature}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_SECONDS}`,
       "Cache-Control": "no-store",
     },
@@ -389,14 +391,32 @@ export default {
     if (!["GET", "HEAD", "POST", "PATCH", "DELETE"].includes(request.method)) {
       return jsonResponse({ error: "Method not allowed." }, 405, { Allow: "GET, HEAD, POST, PATCH, DELETE" });
     }
-    if (!(await hasValidSession(request, env))) {
+    const authenticated = await hasValidSession(request, env);
+    if (!authenticated) {
       if (url.pathname.startsWith("/api/")) return jsonResponse({ error: "Authentication required." }, 401);
-      return new Response(loginPage(url.pathname.startsWith("/books/") ? url.pathname : "/"), {
+      const loginMessage = url.searchParams.has("__quietly_login")
+        ? "Your password was accepted, but the sign-in session could not be verified. Your browser may have blocked the session cookie, or the Worker may have inconsistent SESSION_SECRET configuration."
+        : "";
+      const nextPath = url.pathname.startsWith("/books/")
+        ? `${url.pathname}${url.searchParams.has("__quietly_login") ? "" : url.search}`
+        : "/";
+      return new Response(loginPage(nextPath, loginMessage), {
         status: 401,
         headers: {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-store",
           "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        },
+      });
+    }
+
+    if (url.searchParams.has("__quietly_login")) {
+      url.searchParams.delete("__quietly_login");
+      return new Response(null, {
+        status: 303,
+        headers: {
+          Location: `${url.pathname}${url.search}`,
+          "Cache-Control": "no-store",
         },
       });
     }
